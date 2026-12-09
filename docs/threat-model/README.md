@@ -1,0 +1,2 @@
+# Threat model status
+Review required. Assess source authorization, malicious retrieved content, prompt injection, fabricated citations, source/tenant leakage, secrets, outbound egress and unbounded cost. Use synthetic approved sources.

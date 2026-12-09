@@ -1,0 +1,2 @@
+# ADR 0004: Observability
+Status: Proposed. OpenTelemetry trace/run/agent IDs, timing, call/token usage and outcomes. Do not log full prompts/source content by default; redact secrets and personal data.

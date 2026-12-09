@@ -1,0 +1,2 @@
+# ADR 0005: Evidence and report contracts
+Status: Proposed. OpenAPI 3.1 plus JSON Schema for evidence/claims/report. Every material claim has evidence links or an inference marker; contradictions remain visible.

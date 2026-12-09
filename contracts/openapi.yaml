@@ -1,0 +1,7 @@
+openapi: 3.1.0
+info: {title: fdai-multi-agent-research API, version: 0.1.0, description: Proposed research API}
+paths:
+  /v1/research:
+    post: {summary: Start bounded research request, responses: {'202': {description: Accepted}}}
+  /v1/research/{id}:
+    get: {summary: Get research status and cited report, parameters: [{name: id, in: path, required: true, schema: {type: string}}], responses: {'200': {description: Report and evidence links}}}
