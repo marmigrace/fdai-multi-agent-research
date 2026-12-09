@@ -1,7 +1,107 @@
-# fdai-multi-agent-research
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="Multi-Agent Research, part of the Forward-Deployed AI Lab: controlled research that compares evidence, verifies claims and produces cited reports, and measures multi-agent against a single-agent baseline. Proposal, no code yet.">
+</picture>
 
-Controlled research and architecture analysis that compares evidence, verifies claims, and produces cited reports.
+<h1 align="center">Multi-Agent Research</h1>
 
-**Status:** Architecture and data-contract proposal; no agents implemented. Target organization `forward-deployed-ai-lab`; current owner `marmigrace`.
+<p align="center">
+  <img src="https://img.shields.io/badge/lab-Forward--Deployed%20AI-2B6A8F?style=flat-square" alt="Forward-Deployed AI Lab">
+  <img src="https://img.shields.io/badge/status-proposal%2C%20no%20code%20yet-B26B00?style=flat-square" alt="Status: proposal, no code yet">
+  <img src="https://img.shields.io/badge/data-synthetic%20only-A0473A?style=flat-square" alt="Data: synthetic only">
+  <img src="https://img.shields.io/badge/project-Multi--Agent%20Research-5B6773?style=flat-square" alt="Project: Multi-Agent Research">
+</p>
 
-Use Python 3.12, FastAPI, LangGraph, PostgreSQL, structured outputs, OpenTelemetry, and optional RAG/evaluation adapters. Compare single-agent and multi-agent workflows on the same task/source set. Agents exchange typed state; another agent's statement is not source evidence. Review architecture, ADRs, contracts, threat model and milestones before implementation.
+<p align="center">
+  <a href="#why-this-exists">Why</a> ·
+  <a href="#how-it-will-work">How it works</a> ·
+  <a href="#guardrails">Guardrails</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#repository-map">Map</a> ·
+  <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
+</p>
+
+**Research and architecture analysis that compares evidence, verifies every claim, and honestly measures whether more agents help.**
+
+> **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
+
+## Why this exists
+
+Multi-agent systems are often sold on vibes. Agents quote each other as if that were evidence, contradictions get averaged away, and nobody checks whether the extra agents beat one good prompt.
+
+Here a deterministic supervisor controls research, analysis, verification and reporting. Agents exchange typed state, another agent's statement is never source evidence, and the same task runs against a single-agent baseline so the comparison is fair.
+
+## How it will work
+
+```mermaid
+flowchart LR
+    A["Research<br/>approved sources"]
+    B["Analysis<br/>candidate claims"]
+    C["Verification<br/>claim to evidence"]
+    D["Contradictions<br/>kept visible"]
+    E(["Cited report<br/>assumptions shown"])
+    A --> B --> C --> D --> E
+    classDef step fill:#E3EEF5,stroke:#2B6A8F,color:#14202B
+    classDef ok fill:#E2F2EA,stroke:#2E7D5B,color:#14202B
+    class A,B,C,D step
+    class E ok
+```
+
+**First slice:** One bounded research request, source and evidence capture, claim verification and a cited report, with tests for unsupported claims and contradictions.
+
+## Guardrails
+
+- Material claims need evidence or an explicit inference label.
+- Sources are deduplicated while contradictory evidence is kept.
+- Rounds, calls and cost are bounded by the supervisor, which never creates evidence.
+- Single-agent and multi-agent runs use identical tasks, models and source sets.
+- Synthetic, approved sources only.
+
+## Planned stack
+
+Python 3.12 · FastAPI · LangGraph · PostgreSQL · structured outputs · OpenTelemetry · optional RAG and evaluation adapters
+
+Review the architecture, ADRs, contracts, threat model and milestones before implementing.
+
+## Roadmap
+
+| | Milestone |
+|---|---|
+| **M1** | Review typed state, source/evidence contracts, trust boundaries, budgets, ADRs and benchmark protocol |
+| **M2** | Build synthetic approved-source fixtures, PostgreSQL schema proposal, local environment and CI/security gates |
+| **M3** | First slice: one bounded research request, source/evidence capture, claim verification and cited report; test unsupported claims and contradictions |
+| **M4** | Implement single-agent baseline and multi-agent comparison; report evidence coverage, unsupported claims, latency, tokens/cost and human preference with reproducible configs |
+
+Full breakdown: [milestones](docs/roadmap/milestones.md).
+
+## Repository map
+
+| Read | Why |
+|---|---|
+| [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
+| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
+| Contracts | [`claim.schema.json`](contracts/claim.schema.json), [`openapi.yaml`](contracts/openapi.yaml) |
+| [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
+| [Case study requirements](docs/case-study/README.md) | What a published case study must show |
+| Runbooks | [local development](docs/runbooks/local-development.md) |
+| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | How to propose changes and report issues |
+
+## Part of the Forward-Deployed AI Lab
+
+Nine small, honest projects that show how AI gets deployed inside an enterprise: governed, measured and safe to run.
+
+| | Project | What it shows |
+|---|---|---|
+|  | [Enterprise RAG](https://github.com/marmigrace/fdai-enterprise-rag) | Policy answers with verified citations |
+|  | [Agentic Workflows](https://github.com/marmigrace/fdai-agentic-workflows) | Durable investigations, human-approved writes |
+| ⭐ | **Multi-Agent Research** | Cited reports; does more agents help? |
+|  | [LLM Evaluation](https://github.com/marmigrace/fdai-llm-evaluation) | Reproducible evals for RAG and agents |
+|  | [AI Gateway](https://github.com/marmigrace/fdai-ai-gateway) | One governed front door to model APIs |
+|  | [AI FinOps](https://github.com/marmigrace/fdai-ai-finops) | What AI costs, and what it delivered |
+|  | [Incident Investigator](https://github.com/marmigrace/fdai-incident-investigator) | Read-only, evidence-backed incident analysis |
+|  | [Enterprise Integration](https://github.com/marmigrace/fdai-enterprise-integration) | Event-driven contract processing |
+|  | [FDAI Portfolio](https://github.com/marmigrace/fdai-portfolio) | The catalogue and case studies for all nine |
+
+---
+
+<p align="center"><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>: AI does the heavy lifting, plain code says pass or fail, and a person signs off.</sub></p>
