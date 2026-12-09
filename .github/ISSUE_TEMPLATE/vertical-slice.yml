@@ -1,0 +1,22 @@
+name: Research slice
+description: Propose one bounded evidence-analysis increment
+title: "[Research]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: outcome
+    attributes: {label: Outcome and acceptance criteria}
+    validations: {required: true}
+  - type: textarea
+    id: sources
+    attributes: {label: Approved source set, provenance and freshness}
+  - type: textarea
+    id: evaluation
+    attributes: {label: Evidence metrics, baseline, model and cost bounds}
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope checks
+      options:
+        - {label: Claims linked to source evidence or labeled inference, required: true}
+        - {label: Synthetic/approved sources only, required: true}
