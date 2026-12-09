@@ -1,0 +1,2 @@
+# Claim and evidence validation
+Require source-backed evidence IDs for every material claim or mark it as inference. Verify quote/source provenance, freshness and contradiction links; agent messages are not evidence.

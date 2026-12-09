@@ -1,0 +1,2 @@
+# Single vs multi-agent benchmark
+Use same tasks, model, source set, evaluation rubric and resource limits. Report evidence coverage, unsupported claims, contradiction detection, completion, latency, calls/tokens/cost and human preference.
