@@ -13,25 +13,29 @@
 </p>
 
 <p align="center">
-  <a href="#why-this-exists">Why</a> ·
-  <a href="#how-it-will-work">How it works</a> ·
-  <a href="#guardrails">Guardrails</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#repository-map">Map</a> ·
+  <a href="#why-this-exists">Why</a> |
+  <a href="#how-it-will-work">How it works</a> |
+  <a href="#guardrails">Guardrails</a> |
+  <a href="#getting-started">Getting started</a> |
+  <a href="#roadmap">Roadmap</a> |
+  <a href="#repository-map">Map</a> |
+  <a href="#contributing">Contributing</a> |
   <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
 </p>
 
 **Research reports where every claim has a source, and an honest test of whether more agents help.**
 
-*Where it's heading:* multi-agent research judged on evidence, not vibes, and measured against a single-agent baseline.
+**Status:** Active. This is an architecture and contract proposal and nothing is implemented yet.
 
-> **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
+Everything below is the plan. The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
+
+*Where it's heading:* multi-agent research judged on evidence, not vibes. It will be measured against a single-agent baseline.
 
 ## Why this exists
 
-Multi-agent systems are often sold on vibes. Agents quote each other as if that were evidence, contradictions get averaged away, and nobody checks whether the extra agents beat one good prompt.
+Multi-agent systems are often sold on vibes. Agents quote each other as if that were evidence. Contradictions get averaged away and nobody checks whether the extra agents beat one good prompt.
 
-Here a deterministic supervisor controls research, analysis, verification and reporting. Agents exchange typed state, another agent's statement is never source evidence, and the same task runs against a single-agent baseline so the comparison is fair.
+Here a deterministic supervisor will control research, analysis, verification and reporting. Agents will exchange typed state. Another agent's statement is never source evidence. The same task will run against a single-agent baseline so the comparison is fair.
 
 ## How it will work
 
@@ -49,7 +53,7 @@ flowchart LR
     class E ok
 ```
 
-**First slice:** One bounded research request, source and evidence capture, claim verification and a cited report, with tests for unsupported claims and contradictions.
+The first slice will be one bounded research request, source and evidence capture, claim verification and a cited report, with tests for unsupported claims and contradictions.
 
 ## Guardrails
 
@@ -61,9 +65,15 @@ flowchart LR
 
 ## Planned stack
 
-Python 3.12 · FastAPI · LangGraph · PostgreSQL · structured outputs · OpenTelemetry · optional RAG and evaluation adapters
+Python 3.12, FastAPI, LangGraph, PostgreSQL, structured outputs, OpenTelemetry and optional RAG and evaluation adapters.
 
 Review the architecture, ADRs, contracts, threat model and milestones before implementing.
+
+## Getting started
+
+Nothing is implemented yet, so there is nothing to run. Start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), contracts ([`claim.schema.json`](contracts/claim.schema.json) and [`openapi.yaml`](contracts/openapi.yaml)), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+
+The [local development runbook](docs/runbooks/local-development.md) sets out the plan for after implementation. Run a bounded local research request and compare single-agent and multi-agent baselines with identical inputs. Inspect claim-evidence links, contradictions, iteration limits and cost before sharing reports.
 
 ## Under the hood
 
@@ -77,9 +87,9 @@ Five design decisions are already written down as proposed ADRs:
 | [Observability](docs/adr/0004-observability.md) | OpenTelemetry trace/run/agent IDs, timing, call/token usage and outcomes |
 | [Evidence and report contracts](docs/adr/0005-contracts.md) | OpenAPI 3.1 plus JSON Schema for evidence/claims/report |
 
-**Quality gates already in `.github/workflows/`:** CI, CodeQL code scanning, container image scanning and a release workflow; most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
+The quality gates already in `.github/workflows/` are CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
 
-**Engineering on show:** multi-agent orchestration with a deterministic supervisor, typed state, claim-to-evidence provenance, fair benchmark design.
+The project is meant to show multi-agent orchestration with a deterministic supervisor, typed state, claim-to-evidence provenance and fair benchmark design.
 
 ## Roadmap
 
@@ -102,7 +112,19 @@ Full breakdown: [milestones](docs/roadmap/milestones.md).
 | [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
 | [Case study requirements](docs/case-study/README.md) | What a published case study must show |
 | Runbooks | [local development](docs/runbooks/local-development.md) |
-| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | How to propose changes and report issues |
+| [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
+
+## Checks
+
+Run `make lint typecheck test` before you push. CI runs the baseline check on every pull request.
+
+## Contributing
+
+This is a solo-maintained repository. Raise an issue first, then open a pull request that closes it. Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before you start. Report vulnerabilities as [SECURITY.md](SECURITY.md) describes.
+
+## Licence
+
+No licence is granted. All rights reserved.
 
 ## Part of the Forward-Deployed AI Lab
 
