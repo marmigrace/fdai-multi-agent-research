@@ -39,19 +39,10 @@ Here a deterministic supervisor will control research, analysis, verification an
 
 ## How it will work
 
-```mermaid
-flowchart LR
-    A["Research<br/>approved sources"]
-    B["Analysis<br/>candidate claims"]
-    C["Verification<br/>claim to evidence"]
-    D["Contradictions<br/>kept visible"]
-    E(["Cited report<br/>assumptions shown"])
-    A --> B --> C --> D --> E
-    classDef step fill:#E3EEF5,stroke:#2B6A8F,color:#14202B
-    classDef ok fill:#E2F2EA,stroke:#2E7D5B,color:#14202B
-    class A,B,C,D step
-    class E ok
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
+  <img alt="Flow from left to right: research from approved sources, then analysis into candidate claims, then verification of each claim against evidence, then contradictions kept visible, ending in a cited report with its assumptions shown." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+</picture>
 
 The first slice will be one bounded research request, source and evidence capture, claim verification and a cited report, with tests for unsupported claims and contradictions.
 
