@@ -41,7 +41,7 @@ Here a deterministic supervisor will control research, analysis, verification an
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
-  <img alt="How it will work: Research approved sources. Analysis candidate claims. Verification claim to evidence. Contradictions kept visible. Cited report assumptions shown" src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+  <img alt="Flow from left to right: research from approved sources, then analysis into candidate claims, then verification of each claim against evidence, then contradictions kept visible, ending in a cited report with its assumptions shown." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
 The first slice will be one bounded research request, source and evidence capture, claim verification and a cited report, with tests for unsupported claims and contradictions.
