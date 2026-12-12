@@ -29,13 +29,13 @@
 
 Everything below is the plan. The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
 
-*Where it's heading:* multi-agent research judged on evidence, not vibes. It will be measured against a single-agent baseline.
+*Where it's heading:* multi-agent research judged on evidence, not vibes. It will be measured against a single-agent baseline. If one agent turns out to be enough, I'll say so and retire a few of my favourite diagrams.
 
 ## Why this exists
 
 Multi-agent systems are often sold on vibes. Agents quote each other as if that were evidence. Contradictions get averaged away and nobody checks whether the extra agents beat one good prompt.
 
-Here a deterministic supervisor will control research, analysis, verification and reporting. Agents will exchange typed state. Another agent's statement is never source evidence. The same task will run against a single-agent baseline so the comparison is fair.
+A deterministic supervisor will control research, analysis, verification and reporting. Agents will exchange typed state. Another agent's statement is never source evidence. The same task will run against a single-agent baseline so the comparison is fair.
 
 ## How it will work
 
@@ -62,9 +62,9 @@ Review the architecture, ADRs, contracts, threat model and milestones before imp
 
 ## Getting started
 
-Nothing is implemented yet, so there is nothing to run. Start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), contracts ([`claim.schema.json`](contracts/claim.schema.json) and [`openapi.yaml`](contracts/openapi.yaml)), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+There's nothing to run yet, so start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), contracts ([`claim.schema.json`](contracts/claim.schema.json) and [`openapi.yaml`](contracts/openapi.yaml)), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
 
-The [local development runbook](docs/runbooks/local-development.md) sets out the plan for after implementation. Run a bounded local research request and compare single-agent and multi-agent baselines with identical inputs. Inspect claim-evidence links, contradictions, iteration limits and cost before sharing reports.
+The [local development runbook](docs/runbooks/local-development.md) is the plan for once it's built. Run a bounded local research request and compare single-agent and multi-agent baselines with identical inputs. Inspect claim-evidence links, contradictions, iteration limits and cost before sharing reports.
 
 ## Under the hood
 
@@ -134,5 +134,7 @@ Nine small, honest projects that show how AI gets deployed inside an enterprise:
 |  | [FDAI Portfolio](https://github.com/marmigrace/fdai-portfolio) | The catalogue and case studies for all nine |
 
 ---
+
+<p align="center"><img src="assets/readme/obie-and-yuki.png" width="120" alt="Cartoon sticker of two long-haired dachshunds peeking over a laptop that shows a green tick: Yuki, cream with red speckles, on the left and Obie, black and tan, on the right. AI-generated with Gemini."><br><sub>Code review by Yuki (left) and Obie (right). Their approval process is mostly snacks. Illustration AI-generated with Gemini.</sub></p>
 
 <p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" height="120" alt="Marmi's avatar, a marker caricature"></a><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>: AI does the heavy lifting, plain code says pass or fail, and a person signs off.</sub></p>
