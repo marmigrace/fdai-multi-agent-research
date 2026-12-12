@@ -35,7 +35,7 @@ Everything below is the plan. The target organisation is `forward-deployed-ai-la
 
 Multi-agent systems are often sold on vibes. Agents quote each other as if that were evidence. Contradictions get averaged away and nobody checks whether the extra agents beat one good prompt.
 
-Here a deterministic supervisor will control research, analysis, verification and reporting. Agents will exchange typed state. Another agent's statement is never source evidence. The same task will run against a single-agent baseline so the comparison is fair.
+A deterministic supervisor will control research, analysis, verification and reporting. Agents will exchange typed state. Another agent's statement is never source evidence. The same task will run against a single-agent baseline so the comparison is fair.
 
 ## How it will work
 
@@ -62,9 +62,9 @@ Review the architecture, ADRs, contracts, threat model and milestones before imp
 
 ## Getting started
 
-Nothing is implemented yet, so there is nothing to run. Start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), contracts ([`claim.schema.json`](contracts/claim.schema.json) and [`openapi.yaml`](contracts/openapi.yaml)), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+There's nothing to run yet, so start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), contracts ([`claim.schema.json`](contracts/claim.schema.json) and [`openapi.yaml`](contracts/openapi.yaml)), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
 
-The [local development runbook](docs/runbooks/local-development.md) sets out the plan for after implementation. Run a bounded local research request and compare single-agent and multi-agent baselines with identical inputs. Inspect claim-evidence links, contradictions, iteration limits and cost before sharing reports.
+The [local development runbook](docs/runbooks/local-development.md) is the plan for once it's built. Run a bounded local research request and compare single-agent and multi-agent baselines with identical inputs. Inspect claim-evidence links, contradictions, iteration limits and cost before sharing reports.
 
 ## Under the hood
 
