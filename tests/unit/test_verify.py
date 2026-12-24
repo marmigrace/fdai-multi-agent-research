@@ -184,3 +184,26 @@ def test_whole_token_quote_with_decimal_is_accepted(corpus: Corpus) -> None:
         ),
     )
     assert r.status == "supported"
+
+
+@pytest.mark.parametrize(
+    ("text", "quote"),
+    [
+        ("Alder Queue sustains 1,500", "Alder Queue sustains 500"),
+        ("Alder Queue sustains 1.500", "Alder Queue sustains 500"),
+        ("Alder Queue offset is -5 units", "Alder Queue offset is 5 units"),
+        ("Alder Queue offset is +5 units", "Alder Queue offset is 5 units"),
+        ("the lag stays at 1,500 ms", "stays at 1,5"),
+        ("Alder Queue sustains 1,500", "sustains 1"),
+    ],
+)
+def test_numbers_with_separators_and_signs_are_not_cut(corpus: Corpus, text: str, quote: str) -> None:
+    src = _text_corpus(corpus, text)
+    claim = _claim("claim", Citation("S1", "1", quote), text=quote)
+    assert _check(src, claim).status == "unsupported"
+
+
+def test_number_quote_matches_whole_number_with_separator(corpus: Corpus) -> None:
+    src = _text_corpus(corpus, "Alder Queue sustains 1,500 messages")
+    claim = _claim("claim", Citation("S1", "1", "Alder Queue sustains 1,500"), text="Alder Queue sustains 1,500")
+    assert _check(src, claim).status == "supported"

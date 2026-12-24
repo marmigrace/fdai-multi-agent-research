@@ -57,8 +57,9 @@ def _related(claim_text: str, quote: str) -> bool:
 
 
 def _contains(text: str, quote: str) -> bool:
-    """Quote occurs on token boundaries and does not cut a number such as 99.99 in half."""
-    pattern = rf"(?<![\w])(?<!\d\.){re.escape(quote)}(?![\w])(?!\.\d)"
+    """Quote occurs on token boundaries and does not cut a number: 99.99, 1,500, -5 or +5 in half."""
+    sign = r"(?<![-+\u2212])" if quote[:1].isdigit() else ""
+    pattern = rf"(?<!\w)(?<!\d[.,]){sign}{re.escape(quote)}(?!\w)(?![.,]\d)"
     return re.search(pattern, text) is not None
 
 
