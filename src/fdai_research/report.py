@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from fdai_research.models import DraftClaim, Status
 from fdai_research.screening import Contradiction, ScreenedSource
+from fdai_research.textnorm import one_line
 from fdai_research.verify import ClaimCheck
 
 
@@ -52,7 +53,9 @@ def claim_documents(report: Report) -> list[dict[str, object]]:
 
 
 def render(report: Report) -> str:
-    out = [f"# {report.task_id} ({report.strategy})", "", report.question, "", "## Claims", ""]
+    """Every untrusted string goes through one_line, so it cannot add lines, headings or control codes."""
+    o = one_line
+    out = [f"# {o(report.task_id)} ({o(report.strategy)})", "", f"Question: {o(report.question)}", "", "## Claims", ""]
     for c in report.claims:
         label = "[inference]" if c.status == "inference" else f"[{c.status}]"
         flags = ("[stale] " if c.check.stale else "") + " ".join(c.check.contradiction_ids)
@@ -60,14 +63,16 @@ def render(report: Report) -> str:
             f'{e.evidence_id} "{e.quote}" (published {e.published}, retrieved {e.retrieved_at})'
             for e in c.check.evidence
         )
-        out.append(f"- {c.claim_id} {label} {c.draft.text} {flags}".rstrip())
+        out.append(o(f"- {c.claim_id} {label} {c.draft.text} {flags}"))
         if ev:
-            out.append(f"  - evidence: {ev}")
+            out.append("  " + o(f"- evidence: {ev}"))
     out += ["", "## Sources", ""]
-    out += [f"- {s.key}: {s.source.title}" for s in report.sources] or ["- none"]
+    out += [o(f"- {s.key}: {s.source.title}") for s in report.sources] or [
+        "- none (no verification stage ran; citations not validated)" if report.strategy == "single" else "- none"
+    ]
     out += ["", "## Source screening", ""]
-    out += [f"- {n}" for n in report.screening_notes] or ["- not performed"]
-    out += ["", "## Assumptions", ""] + [f"- {a}" for a in report.assumptions]
+    out += [o(f"- {n}") for n in report.screening_notes] or ["- not performed"]
+    out += ["", "## Assumptions", ""] + [o(f"- {a}") for a in report.assumptions]
     out += ["", "## Unresolved questions", ""]
-    out += [f"- {u}" for u in report.unresolved] or ["- none"]
+    out += [o(f"- {u}") for u in report.unresolved] or ["- none"]
     return "\n".join(out) + "\n"

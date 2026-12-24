@@ -49,9 +49,11 @@ class _Meter:
         self, model: ModelPort, task: Task, sources: tuple[Source, ...], round_index: int
     ) -> tuple[DraftClaim, ...]:
         tokens_in = _words(task.question) + sum(_words(s.text) for s in sources)
+        projected_ms = CALL_BASE_MS + tokens_in // INPUT_TOKEN_MS_DIV
         for attempt in range(self.limits.max_retries + 1):
             u = self.usage
-            if u.calls >= self.limits.max_calls or u.latency_ms >= self.limits.max_time_ms:
+            # Fail closed: refuse a call whose input-side cost alone would pass the time cap.
+            if u.calls >= self.limits.max_calls or u.latency_ms + projected_ms > self.limits.max_time_ms:
                 raise LimitReached
             retries = u.retries + (1 if attempt else 0)
             try:
@@ -74,6 +76,10 @@ class _Meter:
                 output_tokens=u.output_tokens + tokens_out,
                 latency_ms=u.latency_ms + CALL_BASE_MS + tokens_in // INPUT_TOKEN_MS_DIV + tokens_out * OUTPUT_TOKEN_MS,
             )
+            # Output cost is only known after the call. A call that overshoots the cap is recorded in
+            # usage but its output is discarded, so nothing produced past the cap is published.
+            if self.usage.latency_ms > self.limits.max_time_ms:
+                raise LimitReached
             return drafts
         raise ModelFailed
 
@@ -97,8 +103,9 @@ def _version(screening: Screening, source_id: str) -> str:
     return next(r.source.version for r in screening.records if r.source.source_id == source_id)
 
 
-def _cited(screening: Screening, claims: tuple[ReportClaim, ...]) -> tuple[ScreenedSource, ...]:
-    keys = dict.fromkeys((c.source_id, c.version) for rc in claims for c in rc.draft.citations)
+def _validated_sources(screening: Screening, claims: tuple[ReportClaim, ...]) -> tuple[ScreenedSource, ...]:
+    """Sources list: only sources behind evidence that passed verification."""
+    keys = dict.fromkeys((e.source_id, e.version) for rc in claims for e in rc.check.evidence)
     found = (screening.find(i, v) for i, v in keys)
     return tuple(r for r in found if r is not None)
 
@@ -126,7 +133,6 @@ def run_single(corpus: Corpus, task: Task, limits: Limits, model: ModelPort) -> 
         status = "limit_reached"
     except ModelFailed:
         status = "failed_closed"
-    screening = screen(corpus)  # only to resolve cited source records for listing
     claims = tuple(ReportClaim(d, ClaimCheck("unchecked")) for d in drafts if d.kind != "unknown")
     unresolved = tuple(f"Unknown: {d.text}" for d in drafts if d.kind == "unknown")
     if status != "complete":
@@ -136,7 +142,7 @@ def run_single(corpus: Corpus, task: Task, limits: Limits, model: ModelPort) -> 
         "single",
         task.question,
         claims,
-        _cited(screening, claims),
+        (),
         (),
         (),
         _assumptions(corpus, "single"),
@@ -191,7 +197,7 @@ def run_staged(corpus: Corpus, task: Task, limits: Limits, model: ModelPort) -> 
         "staged",
         task.question,
         claims,
-        _cited(screening, claims),
+        _validated_sources(screening, claims),
         _notes(screening),
         tuple(c for c in screening.contradictions if c.contradiction_id in linked),
         _assumptions(corpus, "staged"),

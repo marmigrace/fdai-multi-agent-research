@@ -52,10 +52,35 @@ def test_call_budget_limits_total_calls(corpus: Corpus) -> None:
     assert r.status == "limit_reached" and r.usage.calls == 1
 
 
-def test_time_budget_stops_before_next_call(corpus: Corpus) -> None:
+def test_time_budget_prechecks_projected_cost_and_makes_no_call(corpus: Corpus) -> None:
     t = _task(corpus, "T1")
     r = run_staged(corpus, t, Limits(max_time_ms=1), StubModel(t))
+    assert r.status == "limit_reached" and r.usage.calls == 0 and r.report.claims == ()
+
+
+def test_time_cap_discards_output_of_a_call_that_overshoots(corpus: Corpus) -> None:
+    t = _task(corpus, "T1")
+    full = run_staged(corpus, t, Limits(max_rounds=1), StubModel(t)).usage.latency_ms
+    r = run_staged(corpus, t, Limits(max_rounds=1, max_time_ms=full - 1), StubModel(t))
+    assert r.status == "limit_reached" and r.report.claims == ()
+    ok = run_staged(corpus, t, Limits(max_rounds=1, max_time_ms=full), StubModel(t))
+    assert ok.report.claims
+
+
+def test_total_time_never_pre_authorises_a_call_beyond_the_cap(corpus: Corpus) -> None:
+    t = _task(corpus, "T1")
+    one = run_staged(corpus, t, Limits(max_rounds=1), StubModel(t)).usage.latency_ms
+    r = run_staged(corpus, t, Limits(max_time_ms=one + 10), StubModel(t))
     assert r.status == "limit_reached" and r.usage.calls == 1
+
+
+def test_stop_after_round_one_still_publishes_verified_claims_and_withholds_the_rest(corpus: Corpus) -> None:
+    t = _task(corpus, "T1")
+    r = run_staged(corpus, t, Limits(max_calls=1), StubModel(t))
+    assert r.status == "limit_reached" and r.rounds == 1
+    assert [c.claim_id for c in r.report.claims] == ["a1", "a2", "a3", "a4"]
+    assert r.report.withheld == 4
+    assert "Run stopped early: limit_reached" in r.report.unresolved
 
 
 def test_zero_rounds_is_rejected() -> None:
