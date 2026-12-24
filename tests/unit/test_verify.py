@@ -146,3 +146,41 @@ def test_quote_must_relate_to_the_claim(corpus: Corpus) -> None:
 def test_quote_match_survives_zero_width_and_fullwidth_characters(corpus: Corpus) -> None:
     cite = Citation("S2", "2", "sus\u200btains 450 messages per second")
     assert _check(corpus, _claim("claim", cite)).status == "supported"
+
+
+def _text_corpus(corpus: Corpus, text: str) -> Corpus:
+    src = next(s for s in corpus.sources if s.source_id == "S1")
+    return replace(corpus, sources=(replace(src, text=text),))
+
+
+@pytest.mark.parametrize(
+    ("quote", "claim"),
+    [
+        ("Alder Queue sustains 800 messages per sec", "Alder Queue sustains 800 messages per sec."),
+        ("lder Queue sustains 800 messages per second", "Alder Queue sustains 800 messages per second."),
+        ("Alder Queue offers 99.9", "Alder Queue offers 99.9 percent availability."),
+        ("Alder Queue offers 99", "Alder Queue offers 99 percent availability."),
+        ("5 percent rate of failure", "Alder Queue has a 5 percent rate of failure."),
+    ],
+)
+def test_quote_must_start_and_end_on_token_boundaries(corpus: Corpus, quote: str, claim: str) -> None:
+    c = _text_corpus(
+        corpus,
+        "Alder Queue sustains 800 messages per second. Alder Queue offers 99.99 percent availability. "
+        "Cost 2.5 percent rate of failure.",
+    )
+    c = _check(c, _claim("claim", Citation("S1", "1", quote), text=claim))
+    assert c.status == "unsupported" and c.reasons == ("quote_not_found:S1@1",)
+
+
+def test_whole_token_quote_with_decimal_is_accepted(corpus: Corpus) -> None:
+    c = _text_corpus(corpus, "Alder Queue offers 99.99 percent availability.")
+    r = _check(
+        c,
+        _claim(
+            "claim",
+            Citation("S1", "1", "Alder Queue offers 99.99 percent"),
+            text="Alder Queue offers 99.99 percent availability.",
+        ),
+    )
+    assert r.status == "supported"

@@ -56,6 +56,12 @@ def _related(claim_text: str, quote: str) -> bool:
     return len(shared) >= MIN_SHARED_TERMS and len(shared) >= len(wanted) * MIN_SHARED_SHARE
 
 
+def _contains(text: str, quote: str) -> bool:
+    """Quote occurs on token boundaries and does not cut a number such as 99.99 in half."""
+    pattern = rf"(?<![\w])(?<!\d\.){re.escape(quote)}(?![\w])(?!\.\d)"
+    return re.search(pattern, text) is not None
+
+
 def _check_citations(
     claim: DraftClaim, screening: Screening, corpus: Corpus
 ) -> tuple[list[str], list[Evidence], list[str], bool]:
@@ -73,7 +79,7 @@ def _check_citations(
             reasons.append(f"quarantined:{key}:{','.join(rec.quarantine)}")
         elif len(quote) < MIN_QUOTE_CHARS:
             reasons.append(f"quote_too_short:{key}")
-        elif quote not in normalise(rec.source.text):
+        elif not _contains(normalise(rec.source.text), quote):
             reasons.append(f"quote_not_found:{key}")
         elif not _related(claim.text, cite.quote):
             reasons.append(f"quote_unrelated:{key}")
