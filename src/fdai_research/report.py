@@ -9,6 +9,9 @@ from fdai_research.screening import Contradiction, ScreenedSource
 from fdai_research.textnorm import one_line
 from fdai_research.verify import ClaimCheck
 
+# What a reader sees. "supported" means a matching quote was found, so the report says that and no more.
+LABELS: dict[Status, str] = {"supported": "quote found"}
+
 
 @dataclass(frozen=True)
 class ReportClaim:
@@ -57,7 +60,7 @@ def render(report: Report) -> str:
     o = one_line
     out = [f"# {o(report.task_id)} ({o(report.strategy)})", "", f"Question: {o(report.question)}", "", "## Claims", ""]
     for c in report.claims:
-        label = "[inference]" if c.status == "inference" else f"[{c.status}]"
+        label = f"[{LABELS.get(c.status, c.status)}]"
         flags = ("[stale] " if c.check.stale else "") + " ".join(c.check.contradiction_ids)
         ev = "; ".join(
             f'{e.evidence_id} "{e.quote}" (published {e.published}, retrieved {e.retrieved_at})'

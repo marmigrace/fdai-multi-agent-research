@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/project-Multi--Agent%20Research-5B6773?style=flat-square" alt="Project: Multi-Agent Research">
 </p>
 
-**Research reports where every claim has a source, and an honest test of whether more agents help.**
+**Research reports where each claim cites a source or is labelled as inference, and a fair way to ask whether more agents help.**
 
 **Status:** Active. The first slice works locally: a supervisor takes a question through research, analysis, verification and a cited report, and compares that with a single pass. The model is a stub that replays scripted drafts. The comparison is a simulation, and says nothing about whether more agents help on a real model.
 
@@ -37,7 +37,7 @@
 
 Multi-agent systems are often sold on vibes. Agents quote each other as if that were evidence. Contradictions get averaged away and nobody checks whether the extra agents beat one good prompt.
 
-Here a deterministic supervisor controls every step, and the steps exchange typed state. Another agent's statement is never source evidence. The same tasks also run as a single pass, with the same sources and limits.
+Here a deterministic supervisor controls every step, and the steps exchange typed state. Another agent's statement is never source evidence. The same tasks also run as a single pass, with the same screened sources and limits, both with and without the verifier.
 
 ## How it works
 
@@ -52,17 +52,17 @@ The diagram shows the full design. This is what exists today:
 |---|---|---|
 | Research | Fixed synthetic sources from a file | Approved sources through the RAG service |
 | Analysis | A stub model that replays scripted drafts. It is the only step that calls a model | A real model through the AI gateway |
-| Verification | Code checks each claim against its quoted evidence. A claim that fails is withheld | |
+| Verification | Code checks that the quote is in an approved source, shares enough words with the claim and contains its figures. A claim that fails is withheld. This finds missing evidence. It can't tell whether a claim is true | |
 | Contradictions | Flagged on the claims they affect | |
 | Report | Cited claims, with inferences labelled | Stored report versions |
-| Comparison | Single pass against the staged supervisor, on three synthetic tasks | A fair test on real models, with human preference |
+| Comparison | Single pass, single pass with the verifier, and the staged supervisor, on three synthetic tasks | A fair test on real models, with human preference |
 
 ## Guardrails
 
 - Material claims need evidence or an explicit inference label.
 - Sources are deduplicated while contradictory evidence is kept.
 - The supervisor limits rounds, model calls, retries and time, and never creates evidence.
-- Both strategies use identical tasks, sources and limits.
+- Every strategy gets identical tasks, screened sources and limits. The single pass with the verifier is held to one round.
 - Synthetic, approved sources only.
 
 ## Stack
@@ -77,7 +77,7 @@ The diagram shows the full design. This is what exists today:
 
 | | Milestone | State |
 |---|---|---|
-| **M1** | Typed state, contracts, trust boundaries, budgets, ADRs and benchmark protocol | Written. The ADRs are still marked Proposed |
+| **M1** | Typed state, contracts, trust boundaries, budgets, ADRs and benchmark protocol | Written, except the benchmark protocol for real models. The ADRs are still marked Proposed |
 | **M2** | Synthetic sources, PostgreSQL schema proposal, local environment and CI gates | Sources and CI are built. PostgreSQL is planned |
 | **M3** | First slice: one bounded request, claim verification and a cited report | Built with a stub model |
 | **M4** | Single-agent and multi-agent comparison | Simulated with the stub. Real models and human preference are planned |
@@ -93,15 +93,16 @@ uv sync --all-extras
 make compare
 ```
 
-This runs both strategies and rewrites the [comparison](docs/evals/single-vs-staged.md). If nothing changed, the file stays the same. In the simulation:
+This runs all three strategies and rewrites the [comparison](docs/evals/single-vs-staged.md). If nothing changed, the file stays the same. In the simulation:
 
-| | Single pass | Staged supervisor |
-|---|---|---|
-| Published claims | 11 | 8 |
-| Unsupported claims published | 5 | 0 |
-| Model calls | 4 | 6 |
+| | Single pass | Single pass + verifier | Staged supervisor |
+|---|---|---|---|
+| Published claims | 11 | 6 | 8 |
+| Unsupported claims published | 5 | 0 | 0 |
+| Claims withheld | 0 | 5 | 1 |
+| Model calls | 4 | 4 | 6 |
 
-The single pass skips verification by design, so it was always going to publish more unsupported claims. The table shows that the verifier works. It doesn't show that more agents are better.
+The verifier removes the unsupported claims, and it does that for a single pass too. The zeros are guaranteed, because the table applies the same rule the verifier does. The supervisor publishes two more claims only because its second round is scripted to repair the first. None of this shows that more agents are better.
 
 ## Repository map
 
