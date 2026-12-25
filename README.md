@@ -12,65 +12,118 @@
   <img src="https://img.shields.io/badge/project-Multi--Agent%20Research-5B6773?style=flat-square" alt="Project: Multi-Agent Research">
 </p>
 
-<p align="center">
-  <a href="#why-this-exists">Why</a> |
-  <a href="#how-it-will-work">How it works</a> |
-  <a href="#guardrails">Guardrails</a> |
-  <a href="#getting-started">Getting started</a> |
-  <a href="#roadmap">Roadmap</a> |
-  <a href="#repository-map">Map</a> |
-  <a href="#contributing">Contributing</a> |
-  <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
-</p>
-
 **Research reports where every claim has a source, and an honest test of whether more agents help.**
 
-**Status:** Active. The first slice (FDAI-08) is implemented against synthetic sources and a deterministic stub model. Nothing here is measured on a real model, and the comparison below is a simulation.
+**Status:** Active. The first slice works locally: a supervisor takes a question through research, analysis, verification and a cited report, and compares that with a single pass. The model is a stub that replays scripted drafts. The comparison is a simulation, and says nothing about whether more agents help on a real model.
 
-The rest below is still the plan. The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
+The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
 
 *Where it's heading:* multi-agent research judged on evidence, not vibes. It will be measured against a single-agent baseline. If one agent turns out to be enough, I'll say so and retire a few of my favourite diagrams.
+
+## Contents
+
+- [Why this exists](#why-this-exists)
+- [How it works](#how-it-works)
+- [Guardrails](#guardrails)
+- [Stack](#stack)
+- [Roadmap](#roadmap)
+- [Getting started](#getting-started)
+- [Repository map](#repository-map)
+- [Under the hood](#under-the-hood)
+- [Checks](#checks)
+- [Contributing](#contributing)
+- [Security](#security)
+- [Licence](#licence)
+- [Part of the Forward-Deployed AI Lab](#part-of-the-forward-deployed-ai-lab)
 
 ## Why this exists
 
 Multi-agent systems are often sold on vibes. Agents quote each other as if that were evidence. Contradictions get averaged away and nobody checks whether the extra agents beat one good prompt.
 
-A deterministic supervisor will control research, analysis, verification and reporting. Agents will exchange typed state. Another agent's statement is never source evidence. The same task will run against a single-agent baseline so the comparison is fair.
+Here a deterministic supervisor controls every step, and the steps exchange typed state. Another agent's statement is never source evidence. The same tasks also run as a single pass, with the same sources and limits.
 
-## How it will work
+## How it works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
   <img alt="Flow from left to right: research from approved sources, then analysis into candidate claims, then verification of each claim against evidence, then contradictions kept visible, ending in a cited report with its assumptions shown." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
-The first slice will be one bounded research request, source and evidence capture, claim verification and a cited report, with tests for unsupported claims and contradictions.
+The diagram shows the full design. This is what exists today:
+
+| Step | Today | Planned |
+|---|---|---|
+| Research | Fixed synthetic sources from a file | Approved sources through the RAG service |
+| Analysis | A stub model that replays scripted drafts. It is the only step that calls a model | A real model through the AI gateway |
+| Verification | Code checks each claim against its quoted evidence. A claim that fails is withheld | |
+| Contradictions | Flagged on the claims they affect | |
+| Report | Cited claims, with inferences labelled | Stored report versions |
+| Comparison | Single pass against the staged supervisor, on three synthetic tasks | A fair test on real models, with human preference |
 
 ## Guardrails
 
 - Material claims need evidence or an explicit inference label.
 - Sources are deduplicated while contradictory evidence is kept.
-- Rounds, calls and cost are bounded by the supervisor, which never creates evidence.
-- Single-agent and multi-agent runs use identical tasks, models and source sets.
+- The supervisor limits rounds, model calls, retries and time, and never creates evidence.
+- Both strategies use identical tasks, sources and limits.
 - Synthetic, approved sources only.
 
-## Planned stack
+## Stack
 
-The first slice uses Python 3.12 standard library only, with no runtime dependencies and a deterministic stub model ([ADR 0001](docs/adr/0001-language-framework.md)). FastAPI, LangGraph and Pydantic are later options, to adopt once a real model and service boundary exist. PostgreSQL, structured outputs, OpenTelemetry and optional RAG and evaluation adapters are planned, not built.
+**In use:** Python 3.12, uv, pytest, Ruff and mypy. The slice has no runtime dependencies.
 
-Review the architecture, ADRs, contracts, threat model and milestones before implementing.
+**Later options:** FastAPI, LangGraph and Pydantic, once there is a real model and a service to run ([ADR 0001](docs/adr/0001-language-framework.md)).
+
+**Planned:** PostgreSQL, OpenTelemetry, and optional adapters for the RAG and evaluation projects.
+
+## Roadmap
+
+| | Milestone | State |
+|---|---|---|
+| **M1** | Typed state, contracts, trust boundaries, budgets, ADRs and benchmark protocol | Written. The ADRs are still marked Proposed |
+| **M2** | Synthetic sources, PostgreSQL schema proposal, local environment and CI gates | Sources and CI are built. PostgreSQL is planned |
+| **M3** | First slice: one bounded request, claim verification and a cited report | Built with a stub model |
+| **M4** | Single-agent and multi-agent comparison | Simulated with the stub. Real models and human preference are planned |
+
+The full breakdown is in the [milestones](docs/roadmap/milestones.md).
 
 ## Getting started
 
-Run it: `uv sync --all-extras`, then `make test` and `make compare` (rewrites the results file; `python3 scripts/check.py` runs every check). The simulated single-pass vs staged result is in [`docs/evals/single-vs-staged.md`](docs/evals/single-vs-staged.md). The code is stdlib-only at runtime, in `src/fdai_research/`.
+You need [uv](https://docs.astral.sh/uv/). It installs Python 3.12 and the pinned dependencies for you. After that, the slice runs offline: no model, credentials or spend.
 
-Then read the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), contracts ([`claim.schema.json`](contracts/claim.schema.json) and [`openapi.yaml`](contracts/openapi.yaml)), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+```sh
+uv sync --all-extras
+make compare
+```
 
-The [local development runbook](docs/runbooks/local-development.md) is the plan for once it's built. Run a bounded local research request and compare single-agent and multi-agent baselines with identical inputs. Inspect claim-evidence links, contradictions, iteration limits and cost before sharing reports.
+This runs both strategies and rewrites the [comparison](docs/evals/single-vs-staged.md). If nothing changed, the file stays the same. In the simulation:
+
+| | Single pass | Staged supervisor |
+|---|---|---|
+| Published claims | 11 | 8 |
+| Unsupported claims published | 5 | 0 |
+| Model calls | 4 | 6 |
+
+The single pass skips verification by design, so it was always going to publish more unsupported claims. The table shows that the verifier works. It doesn't show that more agents are better.
+
+## Repository map
+
+| Read | Why |
+|---|---|
+| [`src/fdai_research/`](src/fdai_research/) and [`tests/`](tests/) | The supervisor, the verifier and their tests |
+| [`fixtures/`](fixtures/) | The synthetic tasks, sources and scripted drafts |
+| [Comparison](docs/evals/single-vs-staged.md) | The full simulated result, its assumptions and its limits |
+| [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
+| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
+| Contracts | [`claim.schema.json`](contracts/claim.schema.json) and [`openapi.yaml`](contracts/openapi.yaml), a proposal |
+| [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
+| [Case study requirements](docs/case-study/README.md) | What a published case study must show |
+| [Local development](docs/runbooks/local-development.md) | How to run the slice, and its limits |
+| [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
 
 ## Under the hood
 
-Five design decisions are already written down as proposed ADRs:
+Five design decisions are written down as proposed ADRs. Some describe parts that aren't built yet:
 
 | Decision | What was chosen |
 |---|---|
@@ -80,44 +133,25 @@ Five design decisions are already written down as proposed ADRs:
 | [Observability](docs/adr/0004-observability.md) | OpenTelemetry trace/run/agent IDs, timing, call/token usage and outcomes |
 | [Evidence and report contracts](docs/adr/0005-contracts.md) | OpenAPI 3.1 plus JSON Schema for evidence/claims/report |
 
-The quality gates already in `.github/workflows/` are CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
-
-The project is meant to show multi-agent orchestration with a deterministic supervisor, typed state, claim-to-evidence provenance and fair benchmark design.
-
-## Roadmap
-
-| | Milestone |
-|---|---|
-| **M1** | Review typed state, source/evidence contracts, trust boundaries, budgets, ADRs and benchmark protocol |
-| **M2** | Build synthetic approved-source fixtures, PostgreSQL schema proposal, local environment and CI/security gates |
-| **M3** | First slice: one bounded research request, source/evidence capture, claim verification and cited report; test unsupported claims and contradictions |
-| **M4** | Implement single-agent baseline and multi-agent comparison; report evidence coverage, unsupported claims, latency, tokens/cost and human preference with reproducible configs |
-
-Full breakdown: [milestones](docs/roadmap/milestones.md).
-
-## Repository map
-
-| Read | Why |
-|---|---|
-| [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
-| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
-| Contracts | [`claim.schema.json`](contracts/claim.schema.json), [`openapi.yaml`](contracts/openapi.yaml) |
-| [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
-| [Case study requirements](docs/case-study/README.md) | What a published case study must show |
-| Runbooks | [local development](docs/runbooks/local-development.md) |
-| [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
-
 ## Checks
 
-Run `make lint typecheck test` before you push. CI runs the baseline check on every pull request.
+```sh
+python3 scripts/check.py
+```
+
+This checks local Markdown links, lint, types and tests, and audits the dependencies, which needs a network connection. CI repeats these steps on every pull request, except the link check, and adds a secret scan. CodeQL and container scanning are started by hand.
 
 ## Contributing
 
-This is a solo-maintained repository. Raise an issue first, then open a pull request that closes it. Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before you start. Report vulnerabilities as [SECURITY.md](SECURITY.md) describes.
+This is a solo-maintained repository. Raise an issue first, then open a pull request that closes it. Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before you start.
+
+## Security
+
+Report a suspected vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Licence
 
-No licence is granted. All rights reserved.
+Released under the [MIT License](LICENSE).
 
 ## Part of the Forward-Deployed AI Lab
 
