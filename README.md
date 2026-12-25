@@ -56,7 +56,7 @@ The first slice will be one bounded research request, source and evidence captur
 
 ## Planned stack
 
-Python 3.12, FastAPI, LangGraph, PostgreSQL, structured outputs, OpenTelemetry and optional RAG and evaluation adapters.
+The first slice uses Python 3.12 standard library only, with no runtime dependencies and a deterministic stub model ([ADR 0001](docs/adr/0001-language-framework.md)). FastAPI, LangGraph and Pydantic are later options, to adopt once a real model and service boundary exist. PostgreSQL, structured outputs, OpenTelemetry and optional RAG and evaluation adapters are planned, not built.
 
 Review the architecture, ADRs, contracts, threat model and milestones before implementing.
 
@@ -74,7 +74,7 @@ Five design decisions are already written down as proposed ADRs:
 
 | Decision | What was chosen |
 |---|---|
-| [Language and orchestration](docs/adr/0001-language-framework.md) | Python 3.12/FastAPI/LangGraph with typed state and structured outputs |
+| [Language and orchestration](docs/adr/0001-language-framework.md) | Python 3.12 standard library only for the first slice (amended); FastAPI, LangGraph and Pydantic deferred |
 | [Persistence](docs/adr/0002-persistence.md) | PostgreSQL for requests, source/evidence, claims/links, contradictions, agent runs and report versions |
 | [Deployment](docs/adr/0003-deployment.md) | Docker Compose for local services |
 | [Observability](docs/adr/0004-observability.md) | OpenTelemetry trace/run/agent IDs, timing, call/token usage and outcomes |
