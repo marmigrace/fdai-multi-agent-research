@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-.PHONY: bootstrap lint typecheck test test-integration eval up down build security-scan
+.PHONY: bootstrap lint typecheck test eval up down security-scan
 bootstrap:
 	uv sync --all-extras
 lint:
@@ -8,16 +8,12 @@ typecheck:
 	uv run mypy src
 test:
 	uv run pytest tests/unit tests/contract
-test-integration:
-	uv run pytest tests/integration
 eval:
 	uv run pytest tests/evals
 up:
 	docker compose up --build
 down:
 	docker compose down --remove-orphans
-build:
-	docker build -t fdai-multi-agent-research:local .
 security-scan:
 	uv run pip-audit
 .PHONY: compare
