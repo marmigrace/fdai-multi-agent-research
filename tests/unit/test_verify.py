@@ -207,3 +207,63 @@ def test_number_quote_matches_whole_number_with_separator(corpus: Corpus) -> Non
     src = _text_corpus(corpus, "Alder Queue sustains 1,500 messages")
     claim = _claim("claim", Citation("S1", "1", "Alder Queue sustains 1,500"), text="Alder Queue sustains 1,500")
     assert _check(src, claim).status == "supported"
+
+
+@pytest.mark.parametrize(
+    ("text", "missing"),
+    [
+        ("Birch Queue sustains 900 messages per second.", "900"),
+        ("Birch Queue sustains 4,500 messages per second.", "4500"),
+        ("Birch Queue sustains -450 messages per second.", "-450"),
+        ("Birch Queue sustains 450 messages per second for 99.9 percent of the day.", "99.9"),
+    ],
+)
+def test_a_figure_that_is_not_in_the_quote_fails_the_claim(corpus: Corpus, text: str, missing: str) -> None:
+    cite = Citation("S2", "2", "Birch Queue sustains 450 messages per second")
+    c = _check(corpus, _claim("claim", cite, text=text))
+    assert c.status == "unsupported" and c.reasons == (f"number_not_in_quote:{missing}",) and c.evidence == ()
+
+
+@pytest.mark.parametrize(
+    ("figure", "quoted"),
+    [(".5", "5"), ("v9", "v2"), ("x900", "800"), ("800K", "800"), ("8e5", "8"), ("50%", "50"), ("15,00", "1,500")],
+)
+def test_a_figure_must_match_as_a_whole(corpus: Corpus, figure: str, quoted: str) -> None:
+    src = _text_corpus(corpus, f"Alder Queue sustains {quoted} messages")
+    cite = Citation("S1", "1", f"Alder Queue sustains {quoted} messages")
+    c = _check(src, _claim("claim", cite, text=f"Alder Queue sustains {figure} messages"))
+    assert c.status == "unsupported" and c.reasons[0].startswith("number_not_in_quote:")
+
+
+def test_a_thousands_separator_does_not_change_a_figure(corpus: Corpus) -> None:
+    src = _text_corpus(corpus, "Alder Queue sustains 1,500 messages")
+    cite = Citation("S1", "1", "Alder Queue sustains 1,500 messages")
+    assert _check(src, _claim("claim", cite, text="Alder Queue sustains 1500 messages.")).status == "supported"
+
+
+def test_figures_may_be_spread_over_several_quotes(corpus: Corpus) -> None:
+    cites = (Citation("S2", "2", "sustains 450 messages per second"), Citation("S3", "1", "300 messages per second"))
+    c = _check(corpus, _claim("claim", *cites, text="Queues sustain 300 to 450 messages per second."))
+    assert c.status == "supported"
+
+
+def test_an_inference_may_derive_a_figure(corpus: Corpus) -> None:
+    cite = Citation("S2", "2", "Birch Queue sustains 450 messages per second")
+    c = _check(corpus, _claim("inference", cite, text="Birch Queue probably misses 500 messages per second."))
+    assert c.status == "inference"
+
+
+def test_known_limit_a_negated_claim_still_passes(corpus: Corpus) -> None:
+    """Documents a gap the comparison states: the check finds the quote, it does not read the claim."""
+    cite = Citation("S2", "2", "sustains 450 messages per second")
+    text = "Birch Queue never sustains 450 messages per second."
+    assert _check(corpus, _claim("claim", cite, text=text)).status == "supported"
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("source_id", ["S1", "S5"])
+def test_citing_a_duplicate_still_shows_the_contradiction(corpus: Corpus, source_id: str, reverse: bool) -> None:
+    c = replace(corpus, sources=corpus.sources[::-1]) if reverse else corpus
+    cite = Citation(source_id, "1", "sustains 800 messages per second")
+    r = _check(c, _claim("claim", cite, text="Alder Queue sustains 800 messages per second."))
+    assert r.status == "supported" and r.contradiction_ids == ("contradiction:alder.throughput",)

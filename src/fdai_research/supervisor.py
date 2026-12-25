@@ -116,19 +116,25 @@ def _assumptions(corpus: Corpus, strategy: str) -> tuple[str, ...]:
         "Quotes match a source after whitespace and case normalisation.",
     )
     if strategy == "single":
-        return base + ("No screening or verification stage ran; drafts are published as given.",)
+        return base + ("Sources were screened, but no verification stage ran; drafts are published as given.",)
     return base + (
         f"A source is stale when published more than {corpus.max_age_days} days before {corpus.as_of_text}.",
     )
 
 
+def visible_sources(corpus: Corpus, screening: Screening) -> tuple[Source, ...]:
+    """What every strategy shows the model: approved, not quarantined and not a duplicate."""
+    seen = {r.source for r in screening.records if not r.quarantine and r.duplicate_of is None}
+    return tuple(s for s in corpus.sources if s in seen)
+
+
 def run_single(corpus: Corpus, task: Task, limits: Limits, model: ModelPort) -> RunResult:
-    """Baseline: one model call over every source, no screening, drafts published as given."""
+    """Baseline: one model call over the same screened sources, drafts published as given."""
     meter = _Meter(limits)
     status: RunStatus = "complete"
     drafts: tuple[DraftClaim, ...] = ()
     try:
-        drafts = meter.call(model, task, corpus.sources, 0)
+        drafts = meter.call(model, task, visible_sources(corpus, screen(corpus)), 0)
     except LimitReached:
         status = "limit_reached"
     except ModelFailed:
@@ -154,9 +160,17 @@ def run_single(corpus: Corpus, task: Task, limits: Limits, model: ModelPort) -> 
 
 def run_staged(corpus: Corpus, task: Task, limits: Limits, model: ModelPort) -> RunResult:
     """Research (screen) -> analysis (model) -> verification -> report, repaired up to the cap."""
+    return _run_verified("staged", corpus, task, limits, model)
+
+
+def run_single_verified(corpus: Corpus, task: Task, limits: Limits, model: ModelPort) -> RunResult:
+    """Control: one pass through the same verifier, with no repair round. It isolates what the verifier adds."""
+    return _run_verified("single_verified", corpus, task, replace(limits, max_rounds=1), model)
+
+
+def _run_verified(strategy: str, corpus: Corpus, task: Task, limits: Limits, model: ModelPort) -> RunResult:
     screening = screen(corpus)  # research stage
-    seen = {r.source for r in screening.records if not r.quarantine and r.duplicate_of is None}
-    visible = tuple(s for s in corpus.sources if s in seen)
+    visible = visible_sources(corpus, screening)
     meter = _Meter(limits)
     status: RunStatus = "round_cap"
     drafts: tuple[DraftClaim, ...] = ()
@@ -194,14 +208,14 @@ def run_staged(corpus: Corpus, task: Task, limits: Limits, model: ModelPort) -> 
     linked = {i for c in claims for i in c.check.contradiction_ids}
     report = Report(
         task.task_id,
-        "staged",
+        strategy,
         task.question,
         claims,
         _validated_sources(screening, claims),
         _notes(screening),
         tuple(c for c in screening.contradictions if c.contradiction_id in linked),
-        _assumptions(corpus, "staged"),
+        _assumptions(corpus, strategy),
         tuple(unresolved),
         withheld,
     )
-    return RunResult("staged", task.task_id, status, rounds, meter.usage, report)
+    return RunResult(strategy, task.task_id, status, rounds, meter.usage, report)

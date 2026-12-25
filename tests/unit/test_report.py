@@ -11,6 +11,7 @@ def test_report_lists_sources_assumptions_unresolved_and_flags(corpus: Corpus) -
     text = render(run_staged(corpus, t, Limits(), StubModel(t)).report)
     for heading in ("## Claims", "## Sources", "## Source screening", "## Assumptions", "## Unresolved questions"):
         assert heading in text
+    assert "[quote found]" in text and "[supported]" not in text
     assert "[inference]" in text and "contradiction:alder.throughput" in text
     assert "stale" in text and "S5@1 duplicate of S1@1" in text
     assert "S6@1: quarantined (injection)" in text

@@ -4,7 +4,7 @@ import pytest
 
 from fdai_research.models import Corpus, Limits, Task
 from fdai_research.stub import StubModel
-from fdai_research.supervisor import run_single, run_staged
+from fdai_research.supervisor import run_single, run_single_verified, run_staged
 
 
 def _task(corpus: Corpus, task_id: str) -> Task:
@@ -93,6 +93,24 @@ def test_staged_never_shows_quarantined_text_to_model(corpus: Corpus) -> None:
     model = StubModel(t)
     run_staged(corpus, t, Limits(), model)
     assert model.seen_source_ids and not {"S6", "S7"} & set(model.seen_source_ids[0])
+
+
+def test_every_strategy_shows_the_model_the_same_sources(corpus: Corpus) -> None:
+    t = _task(corpus, "T1")
+    seen = []
+    for run in (run_single, run_single_verified, run_staged):
+        model = StubModel(t)
+        run(corpus, t, Limits(), model)
+        seen += [tuple(ids) for ids in model.seen_source_ids]
+    assert set(seen) == {("S1", "S2", "S3", "S4", "S8")}
+
+
+def test_single_with_verifier_makes_one_pass_and_withholds_what_fails(corpus: Corpus) -> None:
+    t = _task(corpus, "T1")
+    r = run_single_verified(corpus, t, Limits(), StubModel(t))
+    assert r.strategy == r.report.strategy == "single_verified"
+    assert r.usage.calls == 1 and r.rounds == 1
+    assert [c.claim_id for c in r.report.claims] == ["a1", "a2", "a3", "a4"] and r.report.withheld == 4
 
 
 def test_single_publishes_drafts_unchecked(corpus: Corpus) -> None:

@@ -9,11 +9,11 @@
 <text x="650" y="76" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" letter-spacing="2.4" fill="#6CB4DE">FORWARD-DEPLOYED AI LAB · RESEARCH</text>
 <text x="648" y="134" font-size="50" font-weight="800" letter-spacing="-1.5" fill="#E6EDF3">Multi-Agent</text>
 <text x="648" y="185" font-size="50" font-weight="800" letter-spacing="-1.5" fill="#E6EDF3">Research</text>
-<text x="650" y="240" font-size="21" fill="#9FB0BF">Reports where every claim has a source,</text>
-<text x="650" y="269" font-size="21" fill="#9FB0BF">and an honest test of whether more agents help.</text>
+<text x="650" y="240" font-size="21" fill="#9FB0BF">Reports that cite a source or say inference,</text>
+<text x="650" y="269" font-size="21" fill="#9FB0BF">and a fair way to ask if more agents help.</text>
 <rect x="650" y="292" width="368" height="34" rx="17" fill="#16324A" stroke="#6CB4DE" stroke-width="1.5"/>
 <circle cx="670" cy="309" r="5" fill="#F4A261"/>
-<text x="684" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" letter-spacing="1" fill="#6CB4DE">PROVE MORE AGENTS ACTUALLY HELP</text>
+<text x="684" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" letter-spacing="1" fill="#6CB4DE">DO MORE AGENTS ACTUALLY HELP?</text>
 </g>
 <text x="650" y="358" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" letter-spacing="1.5" fill="#9FB0BF">MARMIGRACE · FORWARD-DEPLOYED AI LAB</text>
 <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" transform="translate(214 56) scale(0.78)"><text x="0" y="16" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#9FB0BF" text-anchor="start" letter-spacing="1.2">NO SOURCE, NO CLAIM</text>
