@@ -20,3 +20,6 @@ build:
 	docker build -t fdai-multi-agent-research:local .
 security-scan:
 	uv run pip-audit
+.PHONY: compare
+compare:
+	PYTHONPATH=src uv run python -m fdai_research.compare --write

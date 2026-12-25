@@ -7,7 +7,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/lab-Forward--Deployed%20AI-2B6A8F?style=flat-square" alt="Forward-Deployed AI Lab">
-  <img src="https://img.shields.io/badge/status-proposal%2C%20no%20code%20yet-B26B00?style=flat-square" alt="Status: proposal, no code yet">
+  <img src="https://img.shields.io/badge/status-first%20slice%2C%20simulated-B26B00?style=flat-square" alt="Status: first slice, simulated">
   <img src="https://img.shields.io/badge/data-synthetic%20only-A0473A?style=flat-square" alt="Data: synthetic only">
   <img src="https://img.shields.io/badge/project-Multi--Agent%20Research-5B6773?style=flat-square" alt="Project: Multi-Agent Research">
 </p>
@@ -25,9 +25,9 @@
 
 **Research reports where every claim has a source, and an honest test of whether more agents help.**
 
-**Status:** Active. This is an architecture and contract proposal and nothing is implemented yet.
+**Status:** Active. The first slice (FDAI-08) is implemented against synthetic sources and a deterministic stub model. Nothing here is measured on a real model, and the comparison below is a simulation.
 
-Everything below is the plan. The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
+The rest below is still the plan. The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
 
 *Where it's heading:* multi-agent research judged on evidence, not vibes. It will be measured against a single-agent baseline. If one agent turns out to be enough, I'll say so and retire a few of my favourite diagrams.
 
@@ -62,7 +62,9 @@ Review the architecture, ADRs, contracts, threat model and milestones before imp
 
 ## Getting started
 
-There's nothing to run yet, so start by reading the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), contracts ([`claim.schema.json`](contracts/claim.schema.json) and [`openapi.yaml`](contracts/openapi.yaml)), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
+Run it: `uv sync --all-extras`, then `make test` and `make compare` (rewrites the results file; `python3 scripts/check.py` runs every check). The simulated single-pass vs staged result is in [`docs/evals/single-vs-staged.md`](docs/evals/single-vs-staged.md). The code is stdlib-only at runtime, in `src/fdai_research/`.
+
+Then read the [solution overview](docs/architecture/solution-overview.md), then the [architecture decisions](docs/adr/), contracts ([`claim.schema.json`](contracts/claim.schema.json) and [`openapi.yaml`](contracts/openapi.yaml)), [threat model](docs/threat-model/README.md) and [milestones](docs/roadmap/milestones.md).
 
 The [local development runbook](docs/runbooks/local-development.md) is the plan for once it's built. Run a bounded local research request and compare single-agent and multi-agent baselines with identical inputs. Inspect claim-evidence links, contradictions, iteration limits and cost before sharing reports.
 

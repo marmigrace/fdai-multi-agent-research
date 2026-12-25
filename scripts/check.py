@@ -24,6 +24,7 @@ PROJECT = [
     ("Python lint", ["uv", "run", "ruff", "check", "."], "pyproject.toml"),
     ("Python types", ["uv", "run", "mypy", "src"], "pyproject.toml"),
     ("Python tests", ["uv", "run", "pytest"], "pyproject.toml"),
+    ("Dependency audit", ["uv", "run", "pip-audit"], "pyproject.toml"),
 ]
 
 MD_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")

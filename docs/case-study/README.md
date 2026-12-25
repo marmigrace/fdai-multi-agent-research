@@ -1,3 +1,5 @@
 # Case study status
 
-Not implemented. Report source set, task, single/multi-agent configuration, evidence coverage, unsupported claims, contradiction detection, latency, tokens/cost, human preference, limitations, and reproducible commands only after a measured run.
+First slice implemented and simulated only. See [single-vs-staged.md](../evals/single-vs-staged.md): synthetic sources, scripted stub model, logic outcomes only, with limitations listed.
+
+Still to report before a case study can be published: a run on a real model through the gateway, human preference, repeated trials and an independent review. Until then no claim that multi-agent orchestration beats a single agent is made.
