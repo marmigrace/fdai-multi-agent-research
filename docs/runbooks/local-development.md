@@ -1,8 +1,8 @@
 # Local development runbook
 
-Proposal stage: use approved synthetic sources only. After implementation, run a bounded local research request and compare single-agent/multi-agent baselines with identical inputs. Inspect claim-evidence links, contradictions, iteration limits and cost before sharing reports.
+The first slice compares a single pass with a staged supervisor on identical synthetic inputs, using a stub model. Use approved synthetic sources only. Before you share a report, inspect its claim-evidence links, contradictions, iteration limits and cost.
 
-## First slice (FDAI-08), implemented
+## Run the first slice (FDAI-08)
 
 Setup: `uv sync --all-extras`. Run `python3 scripts/check.py` for every check, or `make lint typecheck test`.
 
