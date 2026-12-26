@@ -34,9 +34,15 @@
 
 ## Why this exists
 
+I've had to compare products to replace one that was about to run out of support. Finding claims was easy. Every product has a page full of them. The work was in checking.
+
+Adding more AI agents gives you more claims. This project asks whether it also gives you better answers, and is prepared to hear no.
+
 Multi-agent systems are often sold on vibes. Agents quote each other as if that were evidence. Contradictions get averaged away and nobody checks whether the extra agents beat one good prompt.
 
 Here a deterministic supervisor controls every step, and the steps exchange typed state. Another agent's statement is never source evidence. The same tasks also run as a single pass, with the same screened sources and limits, both with and without the verifier.
+
+**What it shows:** claim checking, fair comparison and controlled agents.
 
 ## How it works
 
